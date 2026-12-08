@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NewJeans Freedom Countdown — July 31, 2029</title>
+    <!-- Chargement de Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chargement de la police Inter et Space Grotesk pour une touche Y2K moderne -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Space Grotesk', 'sans-serif'],
+                    },
+                    animation: {
+                        'float': 'float 6s ease-in-out infinite',
+                        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-12px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-sky-50 via-blue-100 to-indigo-100 text-slate-800 flex flex-col justify-between selection:bg-blue-500 selection:text-white overflow-x-hidden">
+
+    <!-- Éléments décoratifs d'arrière-plan (Bulles floues Y2K) -->
+    <div class="fixed inset-0 pointer-events-none overflow-hidden -z-10">
+        <div class="absolute -top-24 -left-24 w-96 h-96 bg-blue-300/30 rounded-full blur-3xl animate-pulse-slow"></div>
+        <div class="absolute top-1/2 -right-24 w-80 h-80 bg-indigo-300/30 rounded-full blur-3xl animate-pulse-slow"></div>
+        <div class="absolute -bottom-24 left-1/3 w-96 h-96 bg-cyan-300/30 rounded-full blur-3xl animate-pulse-slow"></div>
+    </div>
+
+    <!-- En-tête minimaliste -->
+    <header class="w-full max-w-5xl mx-auto px-4 pt-6 sm:pt-8 flex flex-wrap gap-3 justify-between items-center">
+        <div class="flex items-center space-x-2 bg-white/70 backdrop-blur-md px-4 py-2 rounded-full border border-white/80 shadow-sm">
+            <span class="w-2.5 h-2.5 rounded-full bg-blue-500 animate-ping"></span>
+            <span class="text-xs sm:text-sm font-semibold tracking-wider uppercase text-blue-700">Bunnies Watch</span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+            <!-- Sélecteur de langue -->
+            <div class="flex items-center bg-white/70 backdrop-blur-md p-1 rounded-full border border-white/80 shadow-sm" role="group" aria-label="Language selector">
+                <button id="lang-en" onclick="setLanguage('en')" class="px-2.5 py-1 rounded-full text-xs font-bold transition-all bg-blue-600 text-white shadow-sm">
+                    EN
+                </button>
+                <button id="lang-ko" onclick="setLanguage('ko')" class="px-2.5 py-1 rounded-full text-xs font-bold text-slate-600 hover:text-blue-600 transition-all">
+                    KR
+                </button>
+                <button id="lang-ja" onclick="setLanguage('ja')" class="px-2.5 py-1 rounded-full text-xs font-bold text-slate-600 hover:text-blue-600 transition-all">
+                    JP
+                </button>
+                <button id="lang-zh" onclick="setLanguage('zh')" class="px-2.5 py-1 rounded-full text-xs font-bold text-slate-600 hover:text-blue-600 transition-all">
+                    CN
+                </button>
+            </div>
+
+            <!-- Sélecteur de fuseau horaire -->
+            <div class="flex items-center bg-white/70 backdrop-blur-md p-1 rounded-full border border-white/80 shadow-sm">
+                <button id="btn-kst" onclick="setTimezone('KST')" class="px-3 py-1.5 rounded-full text-xs font-bold transition-all bg-blue-600 text-white shadow-sm">
+                    Seoul Time (KST)
+                </button>
+                <button id="btn-local" onclick="setTimezone('LOCAL')" class="px-3 py-1.5 rounded-full text-xs font-bold text-slate-600 hover:text-blue-600 transition-all">
+                    Local Time
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Contenu Principal -->
+    <main class="w-full max-w-4xl mx-auto px-4 py-8 sm:py-12 flex flex-col items-center text-center">
+        
+        <!-- Illustration SVG Lapin (Mascotte Tokki) -->
+        <div class="mb-6 animate-float">
+            <div class="w-20 h-20 sm:w-24 sm:h-24 bg-white/80 backdrop-blur-md rounded-3xl shadow-lg border border-white flex items-center justify-center p-3">
+                <svg viewBox="0 0 100 100" class="w-full h-full text-blue-600 fill-current" aria-label="Icône Lapin NewJeans">
+                    <!-- Oreille gauche -->
+                    <path d="M36 45 C30 20, 26 8, 34 8 C42 8, 44 22, 45 43 Z" />
+                    <!-- Oreille droite -->
+                    <path d="M64 45 C70 20, 74 8, 66 8 C58 8, 56 22, 55 43 Z" />
+                    <!-- Tête -->
+                    <ellipse cx="50" cy="64" rx="26" ry="22" />
+                    <!-- Yeux (découpes blanches) -->
+                    <circle cx="40" cy="61" r="3" fill="#ffffff" />
+                    <circle cx="60" cy="61" r="3" fill="#ffffff" />
+                    <!-- Nez / Museau -->
+                    <path d="M47 68 Q50 71 53 68" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" fill="none" />
+                </svg>
+            </div>
+        </div>
+
+        <!-- Titre et Sous-titre -->
+        <div class="space-y-3 mb-8 sm:mb-10">
+            <span id="badge-contract" class="inline-block px-3.5 py-1 rounded-full bg-blue-600/10 text-blue-700 font-semibold text-xs sm:text-sm tracking-wide uppercase">
+                End of ADOR / HYBE Exclusive Contract
+            </span>
+            <h1 id="main-title" class="font-display text-3xl sm:text-5xl md:text-6xl font-bold tracking-tight text-slate-900">
+                The Freedom of <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-indigo-600">NewJeans</span>
+            </h1>
+            <p id="main-subtitle" class="text-slate-600 text-sm sm:text-base max-w-xl mx-auto">
+                Official countdown until <strong id="target-date-label" class="text-slate-800">July 31, 2029 at 00:00 (Seoul Time - KST)</strong> marking the end of their 7-year exclusive contract since debut.
+            </p>
+        </div>
+
+        <!-- Grille du Compte à Rebours -->
+        <div id="countdown-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-5 w-full mb-8">
+            <!-- Jours -->
+            <div class="bg-white/75 backdrop-blur-xl border border-white rounded-3xl p-5 sm:p-7 shadow-xl shadow-blue-900/5 flex flex-col items-center justify-center transition-transform hover:scale-[1.02]">
+                <span id="days" class="font-display text-4xl sm:text-6xl font-bold text-slate-900 tabular-nums tracking-tight">000</span>
+                <span id="label-days" class="text-xs sm:text-sm font-semibold uppercase tracking-widest text-blue-600 mt-2">Days</span>
+            </div>
+
+            <!-- Heures -->
+            <div class="bg-white/75 backdrop-blur-xl border border-white rounded-3xl p-5 sm:p-7 shadow-xl shadow-blue-900/5 flex flex-col items-center justify-center transition-transform hover:scale-[1.02]">
+                <span id="hours" class="font-display text-4xl sm:text-6xl font-bold text-slate-900 tabular-nums tracking-tight">00</span>
+                <span id="label-hours" class="text-xs sm:text-sm font-semibold uppercase tracking-widest text-blue-600 mt-2">Hours</span>
+            </div>
+
+            <!-- Minutes -->
+            <div class="bg-white/75 backdrop-blur-xl border border-white rounded-3xl p-5 sm:p-7 shadow-xl shadow-blue-900/5 flex flex-col items-center justify-center transition-transform hover:scale-[1.02]">
+                <span id="minutes" class="font-display text-4xl sm:text-6xl font-bold text-slate-900 tabular-nums tracking-tight">00</span>
+                <span id="label-minutes" class="text-xs sm:text-sm font-semibold uppercase tracking-widest text-blue-600 mt-2">Minutes</span>
+            </div>
+
+            <!-- Secondes -->
+            <div class="bg-white/75 backdrop-blur-xl border border-white rounded-3xl p-5 sm:p-7 shadow-xl shadow-blue-900/5 flex flex-col items-center justify-center transition-transform hover:scale-[1.02]">
+                <span id="seconds" class="font-display text-4xl sm:text-6xl font-bold text-blue-600 tabular-nums tracking-tight">00</span>
+                <span id="label-seconds" class="text-xs sm:text-sm font-semibold uppercase tracking-widest text-blue-600 mt-2">Seconds</span>
+            </div>
+        </div>
+
+        <!-- Message affiché une fois le compte à rebours terminé -->
+        <div id="celebration-banner" class="hidden w-full bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-3xl p-6 sm:p-8 shadow-xl mb-8">
+            <h2 id="celebration-title" class="font-display text-2xl sm:text-4xl font-bold mb-2">🎉 NEWJEANS IS FREE! 🎉</h2>
+            <p id="celebration-desc" class="text-blue-100 text-sm sm:text-base">The exclusive contract has officially ended. A brand new chapter begins for Minji, Hanni, Danielle, Haerin, and Hyein!</p>
+        </div>
+
+        <!-- Barre de progression du contrat (22 Juillet 2022 -> 31 Juillet 2029) -->
+        <div class="w-full bg-white/75 backdrop-blur-xl border border-white rounded-3xl p-5 sm:p-6 shadow-lg shadow-blue-900/5 mb-8">
+            <div class="flex justify-between items-center text-xs sm:text-sm font-semibold text-slate-600 mb-2.5">
+                <span id="progress-start">Debut (July 2022)</span>
+                <span id="progress-percentage" class="text-blue-600 font-bold bg-blue-50 px-2.5 py-0.5 rounded-full">0.00% completed</span>
+                <span id="progress-end">Freedom (July 31, 2029)</span>
+            </div>
+            <div class="w-full h-3.5 bg-slate-200/80 rounded-full overflow-hidden p-0.5">
+                <div id="progress-bar" class="h-full bg-gradient-to-r from-blue-500 via-indigo-500 to-cyan-400 rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+        </div>
+
+        <!-- Badges des 5 membres & Bouton de partage -->
+        <div class="w-full flex flex-col sm:flex-row items-center justify-between gap-4 bg-white/60 backdrop-blur-md border border-white/80 rounded-3xl p-4 sm:px-6">
+            <div class="flex flex-wrap justify-center gap-2">
+                <span class="px-3 py-1 rounded-full bg-white text-slate-700 text-xs font-bold shadow-sm">🐻 Minji</span>
+                <span class="px-3 py-1 rounded-full bg-white text-slate-700 text-xs font-bold shadow-sm">🦦 Hanni</span>
+                <span class="px-3 py-1 rounded-full bg-white text-slate-700 text-xs font-bold shadow-sm">🐶 Danielle</span>
+                <span class="px-3 py-1 rounded-full bg-white text-slate-700 text-xs font-bold shadow-sm">🐱 Haerin</span>
+                <span class="px-3 py-1 rounded-full bg-white text-slate-700 text-xs font-bold shadow-sm">🐣 Hyein</span>
+            </div>
+
+            <button onclick="copyShareText()" class="w-full sm:w-auto px-5 py-2.5 rounded-full bg-slate-900 hover:bg-blue-600 active:scale-95 text-white text-xs sm:text-sm font-semibold transition-all shadow-md flex items-center justify-center space-x-2">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"></path>
+                </svg>
+                <span id="btn-share-text">Share countdown</span>
+            </button>
+        </div>
+
+    </main>
+
+    <!-- Notification Toast (Remplace alert()) -->
+    <div id="toast-notification" class="fixed bottom-6 left-1/2 -translate-x-1/2 translate-y-20 opacity-0 pointer-events-none transition-all duration-300 z-50 bg-slate-900 text-white px-5 py-3 rounded-full shadow-xl text-xs sm:text-sm font-medium flex items-center space-x-2">
+        <span class="text-green-400">✓</span>
+        <span id="toast-message">Message copied to clipboard!</span>
+    </div>
+
+    <!-- Pied de page -->
+    <footer class="w-full text-center py-6 px-4 text-xs text-slate-500">
+        <p id="footer-text">NewJeans Never Die • Made with 💙 for Bunnies</p>
+    </footer>
+
+    <!-- Logique JavaScript du Compte à Rebours -->
+    <script>
+        // Dates clés :
+        // Début officiel (sortie d'Attention) : 22 Juillet 2022
+        const START_DATE_KST = new Date('2022-07-22T00:00:00+09:00').getTime();
+        
+        // Fin du contrat standard de 7 ans : 31 Juillet 2029 à minuit
+        const TARGET_KST = new Date('2029-07-31T00:00:00+09:00').getTime();
+        const TARGET_LOCAL = new Date(2029, 6, 31, 0, 0, 0).getTime(); // Mois 6 = Juillet en JS (0-indexé)
+
+        let currentMode = 'KST'; // 'KST' (Séoul) ou 'LOCAL' (Heure de l'utilisateur)
+        let currentLang = 'en';  // 'en', 'ko', 'ja', ou 'zh'
+
+        // Dictionnaire de traductions complet
+        const TRANSLATIONS = {
+            en: {
+                pageTitle: "NewJeans Freedom Countdown — July 31, 2029",
+                btnKst: "Seoul Time (KST)",
+                btnLocal: "Local Time",
+                badgeContract: "End of ADOR / HYBE Exclusive Contract",
+                mainTitle: 'The Freedom of <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-indigo-600">NewJeans</span>',
+                subtitleKst: 'Official countdown until <strong class="text-slate-800">July 31, 2029 at 00:00 (Seoul Time - KST)</strong> marking the end of their 7-year exclusive contract since debut.',
+                subtitleLocal: 'Official countdown until <strong class="text-slate-800">July 31, 2029 at 00:00 (Your local time)</strong> marking the end of their 7-year exclusive contract since debut.',
+                days: "Days",
+                hours: "Hours",
+                minutes: "Minutes",
+                seconds: "Seconds",
+                celebrationTitle: "🎉 NEWJEANS IS FREE! 🎉",
+                celebrationDesc: "The exclusive contract has officially ended. A brand new chapter begins for Minji, Hanni, Danielle, Haerin, and Hyein!",
+                progressStart: "Debut (July 2022)",
+                progressEnd: "Freedom (July 31, 2029)",
+                progressSuffix: "% completed",
+                btnShare: "Share countdown",
+                toastCopied: "Message copied to clipboard!",
+                toastError: "Unable to copy automatically.",
+                footerText: "NewJeans Never Die • Made with 💙 for Bunnies",
+                shareTemplate: (d, h, m) => `🐰 Only ${d} days, ${h}h and ${m}m left until July 31, 2029 and NewJeans' official freedom! 💙 #NewJeans #Bunnies`
+            },
+            ko: {
+                pageTitle: "뉴진스(NewJeans) 자유 카운트다운 — 2029년 7월 31일",
+                btnKst: "서울 시간 (KST)",
+                btnLocal: "현지 시간",
+                badgeContract: "어도어(ADOR) / 하이브 전속계약 만료",
+                mainTitle: '<span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-indigo-600">뉴진스(NewJeans)</span>의 자유',
+                subtitleKst: '데뷔 이후 7년 전속계약이 만료되는 <strong class="text-slate-800">2029년 7월 31일 00:00 (한국 표준시 - KST)</strong>까지의 공식 카운트다운입니다.',
+                subtitleLocal: '데뷔 이후 7년 전속계약이 만료되는 <strong class="text-slate-800">2029년 7월 31일 00:00 (사용자 현지 시간)</strong>까지의 공식 카운트다운입니다.',
+                days: "일",
+                hours: "시간",
+                minutes: "분",
+                seconds: "초",
+                celebrationTitle: "🎉 NEWJEANS IS FREE! 🎉",
+                celebrationDesc: "전속계약이 공식적으로 종료되었습니다. 민지, 하니, 다니엘, 해린, 혜인의 새로운 시작을 응원합니다!",
+                progressStart: "데뷔 (2022년 7월)",
+                progressEnd: "자유 (2029년 7월 31일)",
+                progressSuffix: "% 완료",
+                btnShare: "카운트다운 공유하기",
+                toastCopied: "클립보드에 복사되었습니다!",
+                toastError: "자동 복사에 실패했습니다.",
+                footerText: "NewJeans Never Die • 버니즈(Bunnies)를 위해 💙로 제작됨",
+                shareTemplate: (d, h, m) => `🐰 2029년 7월 31일 뉴진스(NewJeans)의 공식 계약 만료 및 자유까지 앞으로 ${d}일 ${h}시간 ${m}분 남았습니다! 💙 #NewJeans #뉴진스 #Bunnies`
+            },
+            ja: {
+                pageTitle: "NewJeans 自由へのカウントダウン — 2029年7月31日",
+                btnKst: "ソウル時間 (KST)",
+                btnLocal: "現地時間",
+                badgeContract: "ADOR / HYBE 専属契約終了",
+                mainTitle: '<span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-indigo-600">NewJeans</span>の自由',
+                subtitleKst: 'デビューから7年間の専属契約が満了する <strong class="text-slate-800">2029年7月31日 00:00 (韓国標準時 - KST)</strong> までの公式カウントダウンです。',
+                subtitleLocal: 'デビューから7年間の専属契約が満了する <strong class="text-slate-800">2029年7月31日 00:00 (現地時間)</strong> までの公式カウントダウンです。',
+                days: "日",
+                hours: "時間",
+                minutes: "分",
+                seconds: "秒",
+                celebrationTitle: "🎉 NEWJEANS IS FREE! 🎉",
+                celebrationDesc: "専属契約が正式に終了しました。ミンジ、ハニ、ダニエル、ヘリン、ヘインの新たな章が始まります！",
+                progressStart: "デビュー (2022年7月)",
+                progressEnd: "自由 (2029年7月31日)",
+                progressSuffix: "% 完了",
+                btnShare: "カウントダウンを共有",
+                toastCopied: "クリップボードにコピーしました！",
+                toastError: "自動コピーに失敗しました。",
+                footerText: "NewJeans Never Die • Bunniesのために💙を込めて作成",
+                shareTemplate: (d, h, m) => `🐰 2029年7月31日のNewJeansの契約満了・自由まであと${d}日${h}時間${m}分！💙 #NewJeans #ニュージーンズ #Bunnies`
+            },
+            zh: {
+                pageTitle: "NewJeans 自由倒计时 — 2029年7月31日",
+                btnKst: "首尔时间 (KST)",
+                btnLocal: "当地时间",
+                badgeContract: "ADOR / HYBE 专属合约到期",
+                mainTitle: '<span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-indigo-600">NewJeans</span> 的自由时刻',
+                subtitleKst: '距离出道7年专属合约正式到期的 <strong class="text-slate-800">2029年7月31日 00:00 (首尔时间 - KST)</strong> 官方倒计时。',
+                subtitleLocal: '距离出道7年专属合约正式到期的 <strong class="text-slate-800">2029年7月31日 00:00 (您的当地时间)</strong> 官方倒计时。',
+                days: "天",
+                hours: "小时",
+                minutes: "分钟",
+                seconds: "秒",
+                celebrationTitle: "🎉 NEWJEANS IS FREE! 🎉",
+                celebrationDesc: "专属合约已正式结束。Minji、Hanni、Danielle、Haerin 和 Hyein 的全新篇章正式开启！",
+                progressStart: "出道 (2022年7月)",
+                progressEnd: "自由 (2029年7月31日)",
+                progressSuffix: "% 已完成",
+                btnShare: "分享倒计时",
+                toastCopied: "已复制到剪贴板！",
+                toastError: "无法自动复制。",
+                footerText: "NewJeans Never Die • 为 Bunnies 用 💙 制作",
+                shareTemplate: (d, h, m) => `🐰 距离 2029年7月31日 NewJeans 专属合约到期重获自由还有 ${d}天 ${h}小时 ${m}分钟！💙 #NewJeans #Bunnies`
+            }
+        };
+
+        // Références DOM
+        const daysEl = document.getElementById('days');
+        const hoursEl = document.getElementById('hours');
+        const minutesEl = document.getElementById('minutes');
+        const secondsEl = document.getElementById('seconds');
+        const progressBarEl = document.getElementById('progress-bar');
+        const progressTextEl = document.getElementById('progress-percentage');
+        const btnKst = document.getElementById('btn-kst');
+        const btnLocal = document.getElementById('btn-local');
+
+        /**
+         * Change la langue de toute l'interface utilisateur
+         */
+        function setLanguage(lang) {
+            if (!TRANSLATIONS[lang]) return;
+            currentLang = lang;
+            document.documentElement.lang = lang;
+
+            const t = TRANSLATIONS[lang];
+            document.title = t.pageTitle;
+
+            // Mise à jour des styles des boutons de langue
+            ['en', 'ko', 'ja', 'zh'].forEach(code => {
+                const btn = document.getElementById(`lang-${code}`);
+                if (code === lang) {
+                    btn.className = "px-2.5 py-1 rounded-full text-xs font-bold transition-all bg-blue-600 text-white shadow-sm";
+                } else {
+                    btn.className = "px-2.5 py-1 rounded-full text-xs font-bold text-slate-600 hover:text-blue-600 transition-all";
+                }
+            });
+
+            // Mise à jour des textes statiques
+            btnKst.textContent = t.btnKst;
+            btnLocal.textContent = t.btnLocal;
+            document.getElementById('badge-contract').textContent = t.badgeContract;
+            document.getElementById('main-title').innerHTML = t.mainTitle;
+            document.getElementById('label-days').textContent = t.days;
+            document.getElementById('label-hours').textContent = t.hours;
+            document.getElementById('label-minutes').textContent = t.minutes;
+            document.getElementById('label-seconds').textContent = t.seconds;
+            document.getElementById('celebration-title').textContent = t.celebrationTitle;
+            document.getElementById('celebration-desc').textContent = t.celebrationDesc;
+            document.getElementById('progress-start').textContent = t.progressStart;
+            document.getElementById('progress-end').textContent = t.progressEnd;
+            document.getElementById('btn-share-text').textContent = t.btnShare;
+            document.getElementById('footer-text').textContent = t.footerText;
+
+            // Rafraîchir les textes dépendants du fuseau horaire et du décompte
+            setTimezone(currentMode);
+        }
+
+        /**
+         * Permet de basculer entre minuit heure de Séoul (KST) et minuit heure locale
+         */
+        function setTimezone(mode) {
+            currentMode = mode;
+            const t = TRANSLATIONS[currentLang];
+            const subtitleEl = document.getElementById('main-subtitle');
+
+            if (mode === 'KST') {
+                btnKst.className = "px-3 py-1.5 rounded-full text-xs font-bold transition-all bg-blue-600 text-white shadow-sm";
+                btnLocal.className = "px-3 py-1.5 rounded-full text-xs font-bold text-slate-600 hover:text-blue-600 transition-all";
+                subtitleEl.innerHTML = t.subtitleKst;
+            } else {
+                btnLocal.className = "px-3 py-1.5 rounded-full text-xs font-bold transition-all bg-blue-600 text-white shadow-sm";
+                btnKst.className = "px-3 py-1.5 rounded-full text-xs font-bold text-slate-600 hover:text-blue-600 transition-all";
+                subtitleEl.innerHTML = t.subtitleLocal;
+            }
+            updateCountdown();
+        }
+
+        /**
+         * Ajoute un zéro devant les chiffres < 10
+         */
+        function padZero(num) {
+            return num < 10 ? '0' + num : num;
+        }
+
+        /**
+         * Met à jour l'affichage chaque seconde
+         */
+        function updateCountdown() {
+            try {
+                const now = Date.now();
+                const targetTime = currentMode === 'KST' ? TARGET_KST : TARGET_LOCAL;
+                const difference = targetTime - now;
+                const t = TRANSLATIONS[currentLang];
+
+                // Calcul du pourcentage de progression global
+                const totalDuration = targetTime - START_DATE_KST;
+                const elapsed = now - START_DATE_KST;
+                let percentage = (elapsed / totalDuration) * 100;
+                percentage = Math.max(0, Math.min(100, percentage));
+
+                progressBarEl.style.width = percentage.toFixed(4) + '%';
+                progressTextEl.textContent = percentage.toFixed(4) + t.progressSuffix;
+
+                // Si la date est atteinte ou dépassée
+                if (difference <= 0) {
+                    daysEl.textContent = '000';
+                    hoursEl.textContent = '00';
+                    minutesEl.textContent = '00';
+                    secondsEl.textContent = '00';
+                    document.getElementById('celebration-banner').classList.remove('hidden');
+                    return;
+                }
+
+                // Calculs temps restant
+                const days = Math.floor(difference / (1000 * 60 * 60 * 24));
+                const hours = Math.floor((difference % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                const minutes = Math.floor((difference % (1000 * 60 * 60)) / (1000 * 60));
+                const seconds = Math.floor((difference % (1000 * 60)) / 1000);
+
+                // Mise à jour DOM
+                daysEl.textContent = days;
+                hoursEl.textContent = padZero(hours);
+                minutesEl.textContent = padZero(minutes);
+                secondsEl.textContent = padZero(seconds);
+            } catch (error) {
+                console.error("Erreur lors de la mise à jour du compte à rebours :", error);
+            }
+        }
+
+        /**
+         * Copie un message de partage dans le presse-papiers sans utiliser alert()
+         */
+        function copyShareText() {
+            const t = TRANSLATIONS[currentLang];
+            const days = daysEl.textContent;
+            const hours = hoursEl.textContent;
+            const minutes = minutesEl.textContent;
+            const shareText = t.shareTemplate(days, hours, minutes);
+
+            const tempInput = document.createElement('textarea');
+            tempInput.value = shareText;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            
+            try {
+                document.execCommand('copy');
+                showToast(t.toastCopied);
+            } catch (err) {
+                showToast(t.toastError);
+            }
+            
+            document.body.removeChild(tempInput);
+        }
+
+        /**
+         * Affiche une notification flottante temporaire
+         */
+        function showToast(message) {
+            const toast = document.getElementById('toast-notification');
+            const toastMsg = document.getElementById('toast-message');
+            toastMsg.textContent = message;
+            
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+
+        // Initialisation immédiate et lancement de l'intervalle
+        setLanguage('en');
+        setInterval(updateCountdown, 1000);
+    </script>
+</body>
+</html>
