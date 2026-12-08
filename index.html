@@ -177,6 +177,55 @@
             </button>
         </div>
 
+        <!-- Section Mur de Soutien des Bunnies (Partagé en temps réel) -->
+        <section class="w-full mt-10 text-left">
+            <div class="bg-white/75 backdrop-blur-xl border border-white rounded-3xl p-5 sm:p-8 shadow-xl shadow-blue-900/5">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6">
+                    <div>
+                        <h2 id="wall-title" class="font-display text-xl sm:text-2xl font-bold text-slate-900 flex items-center gap-2">
+                            <span>💌</span> <span id="wall-title-text">Bunnies Support Wall</span>
+                        </h2>
+                        <p id="wall-subtitle" class="text-xs sm:text-sm text-slate-500 mt-1">
+                            Leave a message of love and support for NewJeans. Visible to all Bunnies worldwide!
+                        </p>
+                    </div>
+                    <div class="inline-flex items-center self-start sm:self-center gap-1.5 bg-blue-50 text-blue-700 px-3 py-1 rounded-full text-xs font-bold">
+                        <span id="messages-count">0</span> <span id="messages-count-label">messages</span>
+                    </div>
+                </div>
+
+                <!-- Formulaire d'envoi de message -->
+                <form id="support-form" onsubmit="submitSupportMessage(event)" class="space-y-3 mb-8 bg-white/80 p-4 sm:p-5 rounded-2xl border border-blue-100/80 shadow-sm">
+                    <div class="flex flex-col sm:flex-row gap-3">
+                        <div class="w-full sm:w-1/3">
+                            <label for="input-nickname" id="label-nickname" class="block text-xs font-bold text-slate-700 mb-1">Your Nickname</label>
+                            <input type="text" id="input-nickname" maxlength="25" required placeholder="e.g. Tokki_99"
+                                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition-all">
+                        </div>
+                        <div class="w-full sm:w-2/3">
+                            <label for="input-message" id="label-message" class="block text-xs font-bold text-slate-700 mb-1">Your Support Message</label>
+                            <input type="text" id="input-message" maxlength="240" required placeholder="We will always wait for you, NewJeans! 💙"
+                                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition-all">
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-between pt-1">
+                        <span id="char-counter" class="text-[11px] text-slate-400">0 / 240</span>
+                        <button type="submit" id="btn-submit-message" class="px-5 py-2 rounded-full bg-blue-600 hover:bg-blue-700 active:scale-95 disabled:opacity-50 text-white text-xs sm:text-sm font-bold transition-all shadow-md flex items-center gap-2">
+                            <span id="btn-post-text">Post Message</span>
+                            <span>🐰</span>
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Liste des messages publiés -->
+                <div id="messages-list" class="space-y-3 max-h-[420px] overflow-y-auto pr-1">
+                    <div id="messages-loading" class="text-center py-8 text-sm text-slate-400">
+                        Loading Bunnies messages...
+                    </div>
+                </div>
+            </div>
+        </section>
+
     </main>
 
     <!-- Notification Toast (Remplace alert()) -->
@@ -190,18 +239,40 @@
         <p id="footer-text">NewJeans Never Die • Made with 💙 for Bunnies</p>
     </footer>
 
-    <!-- Logique JavaScript du Compte à Rebours -->
-    <script>
-        // Dates clés :
-        // Début officiel (sortie d'Attention) : 22 Juillet 2022
-        const START_DATE_KST = new Date('2022-07-22T00:00:00+09:00').getTime();
-        
-        // Fin du contrat standard de 7 ans : 31 Juillet 2029 à minuit
-        const TARGET_KST = new Date('2029-07-31T00:00:00+09:00').getTime();
-        const TARGET_LOCAL = new Date(2029, 6, 31, 0, 0, 0).getTime(); // Mois 6 = Juillet en JS (0-indexé)
+    <!-- Logique JavaScript du Compte à Rebours et du Mur de Soutien (Cloud Firestore) -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, addDoc, doc, updateDoc, onSnapshot, arrayUnion, arrayRemove } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-        let currentMode = 'KST'; // 'KST' (Séoul) ou 'LOCAL' (Heure de l'utilisateur)
-        let currentLang = 'en';  // 'en', 'ko', 'ja', ou 'zh'
+        // =========================================================================
+        // CONFIGURATION FIREBASE POUR GITHUB PAGES :
+        // Remplacez les valeurs ci-dessous par celles de votre projet Firebase
+        // =========================================================================
+        const MY_FIREBASE_CONFIG = {
+            apiKey: "AIzaSyClk87ebIyGsC0L3-ZEaGaWuH18C5rtnsk",
+            authDomain: "newjeans-wall.firebaseapp.com",
+            projectId: "newjeans-wall",
+            storageBucket: "newjeans-wall.firebasestorage.app",
+            messagingSenderId: "843364484910",
+            appId: "1:843364484910:web:83e39f383450aa84ff5cbf"
+        };
+
+        // Dates clés :
+        const START_DATE_KST = new Date('2022-07-22T00:00:00+09:00').getTime();
+        const TARGET_KST = new Date('2029-07-31T00:00:00+09:00').getTime();
+        const TARGET_LOCAL = new Date(2029, 6, 31, 0, 0, 0).getTime();
+
+        let currentMode = 'KST';
+        let currentLang = 'en';
+
+        // État pour le mur de soutien
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+        let allMessages = [];
+        let isPreviewEnv = typeof __firebase_config !== 'undefined';
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
 
         // Dictionnaire de traductions complet
         const TRANSLATIONS = {
@@ -226,7 +297,19 @@
                 toastCopied: "Message copied to clipboard!",
                 toastError: "Unable to copy automatically.",
                 footerText: "NewJeans Never Die • Made with 💙 for Bunnies",
-                shareTemplate: (d, h, m) => `🐰 Only ${d} days, ${h}h and ${m}m left until July 31, 2029 and NewJeans' official freedom! 💙 #NewJeans #Bunnies`
+                shareTemplate: (d, h, m) => `🐰 Only ${d} days, ${h}h and ${m}m left until July 31, 2029 and NewJeans' official freedom! 💙 #NewJeans #Bunnies`,
+                wallTitle: "Bunnies Support Wall",
+                wallSubtitle: "Leave a message of love and support for NewJeans. Visible to all Bunnies worldwide!",
+                messagesCountLabel: "messages",
+                labelNickname: "Your Nickname",
+                placeholderNickname: "e.g. Tokki_99",
+                labelMessage: "Your Support Message",
+                placeholderMessage: "We will always wait for you, NewJeans! 💙",
+                btnPost: "Post Message",
+                toastPosted: "Your support message has been posted! 💙",
+                toastPostError: "Database not configured yet or connection error.",
+                emptyWall: "No messages yet. Be the first Bunny to leave a word of support! 🐰",
+                loadingWall: "Loading Bunnies messages..."
             },
             ko: {
                 pageTitle: "뉴진스(NewJeans) 자유 카운트다운 — 2029년 7월 31일",
@@ -249,7 +332,19 @@
                 toastCopied: "클립보드에 복사되었습니다!",
                 toastError: "자동 복사에 실패했습니다.",
                 footerText: "NewJeans Never Die • 버니즈(Bunnies)를 위해 💙로 제작됨",
-                shareTemplate: (d, h, m) => `🐰 2029년 7월 31일 뉴진스(NewJeans)의 공식 계약 만료 및 자유까지 앞으로 ${d}일 ${h}시간 ${m}분 남았습니다! 💙 #NewJeans #뉴진스 #Bunnies`
+                shareTemplate: (d, h, m) => `🐰 2029년 7월 31일 뉴진스(NewJeans)의 공식 계약 만료 및 자유까지 앞으로 ${d}일 ${h}시간 ${m}분 남았습니다! 💙 #NewJeans #뉴진스 #Bunnies`,
+                wallTitle: "버니즈 응원 메시지 월",
+                wallSubtitle: "뉴진스를 위한 사랑과 응원의 메시지를 남겨주세요. 전 세계 버니즈가 함께 볼 수 있습니다!",
+                messagesCountLabel: "개의 메시지",
+                labelNickname: "닉네임",
+                placeholderNickname: "예: 토끼_99",
+                labelMessage: "응원 메시지",
+                placeholderMessage: "언제까지나 뉴진스를 기다리고 응원할게요! 💙",
+                btnPost: "메시지 등록",
+                toastPosted: "응원 메시지가 등록되었습니다! 💙",
+                toastPostError: "등록 중 오류가 발생했습니다. 다시 시도해주세요.",
+                emptyWall: "아직 메시지가 없습니다. 첫 번째 응원 메시지를 남겨보세요! 🐰",
+                loadingWall: "메시지를 불러오는 중..."
             },
             ja: {
                 pageTitle: "NewJeans 自由へのカウントダウン — 2029年7月31日",
@@ -272,7 +367,19 @@
                 toastCopied: "クリップボードにコピーしました！",
                 toastError: "自動コピーに失敗しました。",
                 footerText: "NewJeans Never Die • Bunniesのために💙を込めて作成",
-                shareTemplate: (d, h, m) => `🐰 2029年7月31日のNewJeansの契約満了・自由まであと${d}日${h}時間${m}分！💙 #NewJeans #ニュージーンズ #Bunnies`
+                shareTemplate: (d, h, m) => `🐰 2029年7月31日のNewJeansの契約満了・自由まであと${d}日${h}時間${m}分！💙 #NewJeans #ニュージーンズ #Bunnies`,
+                wallTitle: "Bunnies 応援メッセージウォール",
+                wallSubtitle: "NewJeansへの愛と応援のメッセージを残しましょう。世界中のBunniesと共有されます！",
+                messagesCountLabel: "件のメッセージ",
+                labelNickname: "ニックネーム",
+                placeholderNickname: "例: Tokki_99",
+                labelMessage: "応援メッセージ",
+                placeholderMessage: "ずっと待っているよ、NewJeans！💙",
+                btnPost: "投稿する",
+                toastPosted: "応援メッセージを投稿しました！💙",
+                toastPostError: "投稿中にエラーが発生しました。",
+                emptyWall: "まだメッセージがありません。最初の応援メッセージを残しましょう！🐰",
+                loadingWall: "メッセージを読み込み中..."
             },
             zh: {
                 pageTitle: "NewJeans 自由倒计时 — 2029年7月31日",
@@ -295,7 +402,19 @@
                 toastCopied: "已复制到剪贴板！",
                 toastError: "无法自动复制。",
                 footerText: "NewJeans Never Die • 为 Bunnies 用 💙 制作",
-                shareTemplate: (d, h, m) => `🐰 距离 2029年7月31日 NewJeans 专属合约到期重获自由还有 ${d}天 ${h}小时 ${m}分钟！💙 #NewJeans #Bunnies`
+                shareTemplate: (d, h, m) => `🐰 距离 2029年7月31日 NewJeans 专属合约到期重获自由还有 ${d}天 ${h}小时 ${m}分钟！💙 #NewJeans #Bunnies`,
+                wallTitle: "Bunnies 应援留言墙",
+                wallSubtitle: "写下你对 NewJeans 的爱与支持，全球的 Bunnies 都能看到并点赞！",
+                messagesCountLabel: "条留言",
+                labelNickname: "你的昵称",
+                placeholderNickname: "例如: Tokki_99",
+                labelMessage: "应援留言",
+                placeholderMessage: "我们会一直等你们，NewJeans 加油！💙",
+                btnPost: "发布留言",
+                toastPosted: "你的应援留言已成功发布！💙",
+                toastPostError: "发布失败，请稍后再试。",
+                emptyWall: "暂无留言，快来成为第一个为 NewJeans 应援的 Bunny 吧！🐰",
+                loadingWall: "正在加载留言..."
             }
         };
 
@@ -310,9 +429,225 @@
         const btnLocal = document.getElementById('btn-local');
 
         /**
+         * Retourne la référence de collection Firestore adaptée à l'environnement
+         */
+        function getMessagesCollectionRef() {
+            if (isPreviewEnv) {
+                return collection(db, 'artifacts', appId, 'public', 'data', 'support_messages');
+            }
+            return collection(db, 'support_messages');
+        }
+
+        /**
+         * Retourne la référence d'un document message adaptée à l'environnement
+         */
+        function getMessageDocRef(messageId) {
+            if (isPreviewEnv) {
+                return doc(db, 'artifacts', appId, 'public', 'data', 'support_messages', messageId);
+            }
+            return doc(db, 'support_messages', messageId);
+        }
+
+        /**
+         * Initialise la connexion sécurisée à Firebase (fonctionne en aperçu ET sur GitHub Pages)
+         */
+        async function initSupportWall() {
+            try {
+                let firebaseConfig = null;
+
+                if (isPreviewEnv) {
+                    firebaseConfig = JSON.parse(__firebase_config);
+                } else if (MY_FIREBASE_CONFIG.apiKey && !MY_FIREBASE_CONFIG.apiKey.startsWith("REMPLACER")) {
+                    firebaseConfig = MY_FIREBASE_CONFIG;
+                } else {
+                    console.info("Veuillez renseigner MY_FIREBASE_CONFIG pour activer le mur de soutien sur GitHub Pages.");
+                    renderMessages();
+                    return;
+                }
+
+                const app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+
+                onAuthStateChanged(auth, (user) => {
+                    currentUser = user;
+                    if (user) {
+                        listenToMessages();
+                    }
+                });
+            } catch (error) {
+                console.error("Erreur d'initialisation Firebase :", error);
+                renderMessages();
+            }
+        }
+
+        /**
+         * Écoute en temps réel tous les messages publics
+         */
+        function listenToMessages() {
+            if (!db || !currentUser) return;
+            const messagesCol = getMessagesCollectionRef();
+            
+            onSnapshot(messagesCol, (snapshot) => {
+                const fetched = [];
+                snapshot.forEach((docSnap) => {
+                    fetched.push({ id: docSnap.id, ...docSnap.data() });
+                });
+                fetched.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                allMessages = fetched;
+                renderMessages();
+            }, (error) => {
+                console.error("Erreur de lecture des messages :", error);
+            });
+        }
+
+        /**
+         * Affiche la liste des messages et les compteurs de likes
+         */
+        function renderMessages() {
+            const listEl = document.getElementById('messages-list');
+            const countEl = document.getElementById('messages-count');
+            const t = TRANSLATIONS[currentLang];
+
+            countEl.textContent = allMessages.length;
+            listEl.innerHTML = '';
+
+            if (allMessages.length === 0) {
+                const emptyDiv = document.createElement('div');
+                emptyDiv.className = 'text-center py-8 text-sm text-slate-400 bg-white/40 rounded-2xl border border-dashed border-slate-200';
+                emptyDiv.textContent = t.emptyWall;
+                listEl.appendChild(emptyDiv);
+                return;
+            }
+
+            allMessages.forEach((msg) => {
+                const likedBy = Array.isArray(msg.likedBy) ? msg.likedBy : [];
+                const isLiked = currentUser && likedBy.includes(currentUser.uid);
+                const likesCount = likedBy.length;
+
+                const dateObj = new Date(msg.createdAt || Date.now());
+                const dateStr = dateObj.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+
+                const card = document.createElement('div');
+                card.className = 'bg-white/90 border border-slate-100 rounded-2xl p-4 shadow-sm hover:shadow-md transition-all flex items-start justify-between gap-3';
+
+                const contentDiv = document.createElement('div');
+                contentDiv.className = 'flex-1 min-w-0';
+
+                const headerDiv = document.createElement('div');
+                headerDiv.className = 'flex items-center gap-2 mb-1';
+
+                const avatarSpan = document.createElement('span');
+                avatarSpan.className = 'w-6 h-6 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center text-xs font-bold shrink-0';
+                avatarSpan.textContent = '🐰';
+
+                const nameSpan = document.createElement('span');
+                nameSpan.className = 'font-bold text-sm text-slate-900 truncate';
+                nameSpan.textContent = msg.nickname || 'Bunny';
+
+                const dateSpan = document.createElement('span');
+                dateSpan.className = 'text-[11px] text-slate-400 shrink-0';
+                dateSpan.textContent = `• ${dateStr}`;
+
+                headerDiv.appendChild(avatarSpan);
+                headerDiv.appendChild(nameSpan);
+                headerDiv.appendChild(dateSpan);
+
+                const textP = document.createElement('p');
+                textP.className = 'text-sm text-slate-700 break-words leading-relaxed';
+                textP.textContent = msg.message || '';
+
+                contentDiv.appendChild(headerDiv);
+                contentDiv.appendChild(textP);
+
+                const likeBtn = document.createElement('button');
+                likeBtn.type = 'button';
+                likeBtn.onclick = () => toggleLike(msg.id, isLiked);
+                likeBtn.className = isLiked
+                    ? 'shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-pink-50 text-pink-600 border border-pink-200 text-xs font-bold transition-all active:scale-90'
+                    : 'shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-50 hover:bg-pink-50 text-slate-500 hover:text-pink-600 border border-slate-200 text-xs font-bold transition-all active:scale-90';
+
+                likeBtn.innerHTML = `<span>${isLiked ? '❤️' : '🤍'}</span><span>${likesCount}</span>`;
+
+                card.appendChild(contentDiv);
+                card.appendChild(likeBtn);
+                listEl.appendChild(card);
+            });
+        }
+
+        /**
+         * Publie un nouveau message de soutien dans Firestore
+         */
+        window.submitSupportMessage = async function(event) {
+            event.preventDefault();
+            const t = TRANSLATIONS[currentLang];
+            if (!db || !currentUser) {
+                showToast(t.toastPostError);
+                return;
+            }
+
+            const nicknameInput = document.getElementById('input-nickname');
+            const messageInput = document.getElementById('input-message');
+            const submitBtn = document.getElementById('btn-submit-message');
+
+            const nickname = nicknameInput.value.trim();
+            const message = messageInput.value.trim();
+
+            if (!nickname || !message) return;
+
+            submitBtn.disabled = true;
+
+            try {
+                const messagesCol = getMessagesCollectionRef();
+                await addDoc(messagesCol, {
+                    nickname: nickname.slice(0, 25),
+                    message: message.slice(0, 240),
+                    createdAt: Date.now(),
+                    authorId: currentUser.uid,
+                    likedBy: []
+                });
+
+                messageInput.value = '';
+                document.getElementById('char-counter').textContent = '0 / 240';
+                showToast(t.toastPosted);
+            } catch (error) {
+                console.error("Erreur lors de la publication :", error);
+                showToast(t.toastPostError);
+            } finally {
+                submitBtn.disabled = false;
+            }
+        };
+
+        /**
+         * Ajoute ou retire un Like sur un message
+         */
+        async function toggleLike(messageId, currentlyLiked) {
+            if (!db || !currentUser || !messageId) return;
+            try {
+                const msgRef = getMessageDocRef(messageId);
+                await updateDoc(msgRef, {
+                    likedBy: currentlyLiked ? arrayRemove(currentUser.uid) : arrayUnion(currentUser.uid)
+                });
+            } catch (error) {
+                console.error("Erreur lors du like :", error);
+            }
+        }
+
+        // Compteur de caractères en direct
+        document.getElementById('input-message').addEventListener('input', (e) => {
+            document.getElementById('char-counter').textContent = `${e.target.value.length} / 240`;
+        });
+
+        /**
          * Change la langue de toute l'interface utilisateur
          */
-        function setLanguage(lang) {
+        window.setLanguage = function(lang) {
             if (!TRANSLATIONS[lang]) return;
             currentLang = lang;
             document.documentElement.lang = lang;
@@ -320,7 +655,6 @@
             const t = TRANSLATIONS[lang];
             document.title = t.pageTitle;
 
-            // Mise à jour des styles des boutons de langue
             ['en', 'ko', 'ja', 'zh'].forEach(code => {
                 const btn = document.getElementById(`lang-${code}`);
                 if (code === lang) {
@@ -330,7 +664,6 @@
                 }
             });
 
-            // Mise à jour des textes statiques
             btnKst.textContent = t.btnKst;
             btnLocal.textContent = t.btnLocal;
             document.getElementById('badge-contract').textContent = t.badgeContract;
@@ -346,14 +679,23 @@
             document.getElementById('btn-share-text').textContent = t.btnShare;
             document.getElementById('footer-text').textContent = t.footerText;
 
-            // Rafraîchir les textes dépendants du fuseau horaire et du décompte
+            document.getElementById('wall-title-text').textContent = t.wallTitle;
+            document.getElementById('wall-subtitle').textContent = t.wallSubtitle;
+            document.getElementById('messages-count-label').textContent = t.messagesCountLabel;
+            document.getElementById('label-nickname').textContent = t.labelNickname;
+            document.getElementById('input-nickname').placeholder = t.placeholderNickname;
+            document.getElementById('label-message').textContent = t.labelMessage;
+            document.getElementById('input-message').placeholder = t.placeholderMessage;
+            document.getElementById('btn-post-text').textContent = t.btnPost;
+
             setTimezone(currentMode);
-        }
+            renderMessages();
+        };
 
         /**
          * Permet de basculer entre minuit heure de Séoul (KST) et minuit heure locale
          */
-        function setTimezone(mode) {
+        window.setTimezone = function(mode) {
             currentMode = mode;
             const t = TRANSLATIONS[currentLang];
             const subtitleEl = document.getElementById('main-subtitle');
@@ -368,18 +710,12 @@
                 subtitleEl.innerHTML = t.subtitleLocal;
             }
             updateCountdown();
-        }
+        };
 
-        /**
-         * Ajoute un zéro devant les chiffres < 10
-         */
         function padZero(num) {
             return num < 10 ? '0' + num : num;
         }
 
-        /**
-         * Met à jour l'affichage chaque seconde
-         */
         function updateCountdown() {
             try {
                 const now = Date.now();
@@ -387,7 +723,6 @@
                 const difference = targetTime - now;
                 const t = TRANSLATIONS[currentLang];
 
-                // Calcul du pourcentage de progression global
                 const totalDuration = targetTime - START_DATE_KST;
                 const elapsed = now - START_DATE_KST;
                 let percentage = (elapsed / totalDuration) * 100;
@@ -396,7 +731,6 @@
                 progressBarEl.style.width = percentage.toFixed(4) + '%';
                 progressTextEl.textContent = percentage.toFixed(4) + t.progressSuffix;
 
-                // Si la date est atteinte ou dépassée
                 if (difference <= 0) {
                     daysEl.textContent = '000';
                     hoursEl.textContent = '00';
@@ -406,13 +740,11 @@
                     return;
                 }
 
-                // Calculs temps restant
                 const days = Math.floor(difference / (1000 * 60 * 60 * 24));
                 const hours = Math.floor((difference % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
                 const minutes = Math.floor((difference % (1000 * 60 * 60)) / (1000 * 60));
                 const seconds = Math.floor((difference % (1000 * 60)) / 1000);
 
-                // Mise à jour DOM
                 daysEl.textContent = days;
                 hoursEl.textContent = padZero(hours);
                 minutesEl.textContent = padZero(minutes);
@@ -422,10 +754,7 @@
             }
         }
 
-        /**
-         * Copie un message de partage dans le presse-papiers sans utiliser alert()
-         */
-        function copyShareText() {
+        window.copyShareText = function() {
             const t = TRANSLATIONS[currentLang];
             const days = daysEl.textContent;
             const hours = hoursEl.textContent;
@@ -445,11 +774,8 @@
             }
             
             document.body.removeChild(tempInput);
-        }
+        };
 
-        /**
-         * Affiche une notification flottante temporaire
-         */
         function showToast(message) {
             const toast = document.getElementById('toast-notification');
             const toastMsg = document.getElementById('toast-message');
@@ -461,8 +787,8 @@
             }, 3000);
         }
 
-        // Initialisation immédiate et lancement de l'intervalle
         setLanguage('en');
+        initSupportWall();
         setInterval(updateCountdown, 1000);
     </script>
 </body>
